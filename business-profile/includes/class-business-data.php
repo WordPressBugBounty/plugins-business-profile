@@ -135,7 +135,7 @@ class bpfwpBusinessData {
 			}
 		}
 		$address = is_array( $facts['address'] ) ? $facts['address'] : array();
-		if ( ! empty( $address['text'] ) ) {
+		if ( isset( $address['text'] ) && is_scalar( $address['text'] ) && '' !== (string) $address['text'] ) {
 			$entity['address'] = array(
 				'@type'         => 'PostalAddress',
 				'streetAddress' => wp_strip_all_tags( $address['text'] ),

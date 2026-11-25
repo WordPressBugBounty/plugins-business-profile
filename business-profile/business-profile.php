@@ -3,7 +3,7 @@
  * Plugin Name: Five Star Business Profile and Schema
  * Plugin URI:  https://www.fivestarplugins.com/plugins/business-profile/
  * Description: Add structured data to any page or post type. Create an SEO friendly contact card with your business info and associated schema. Supports Google Maps, opening hours and more.
- * Version:     2.5.0
+ * Version:     2.6.0
  * Author:      Five Star Plugins
  * Author URI:  https://www.fivestarplugins.com
  * License: GPLv3
@@ -122,7 +122,7 @@ if ( ! class_exists( 'bpfwpInit', false ) ) :
 			define( 'BPFWP_PLUGIN_DIR', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
 			define( 'BPFWP_PLUGIN_URL', untrailingslashit( plugin_dir_url( __FILE__ ) ) );
 			define( 'BPFWP_PLUGIN_FNAME', plugin_basename( __FILE__ ) );
-			define( 'BPFWP_VERSION', '2.5.0' );
+			define( 'BPFWP_VERSION', '2.6.0' );
 		}
 
 		/**
@@ -134,7 +134,10 @@ if ( ! class_exists( 'bpfwpInit', false ) ) :
 		 */
 		protected function includes() {
 
+			require_once BPFWP_PLUGIN_DIR . '/includes/class-feature-implementation.php';
+
 			require_once BPFWP_PLUGIN_DIR . '/includes/class-about-us.php';
+			require_once BPFWP_PLUGIN_DIR . '/includes/class-black-friday-2026-notice.php';
 			require_once BPFWP_PLUGIN_DIR . '/includes/class-blocks.php';
 			require_once BPFWP_PLUGIN_DIR . '/includes/class-dashboard.php';
 			require_once BPFWP_PLUGIN_DIR . '/includes/class-patterns.php';
@@ -179,11 +182,10 @@ if ( ! class_exists( 'bpfwpInit', false ) ) :
 		protected function instantiate() {
 
 			new bpfwpCompatibility();
-			new bpfwpAdminCustomFields();
-			new bpfwpIntegrations(); // Deprecated in v1.1.
 			new bpfwpDeactivationSurvey();
 			new bpfwpDashboard();
 			new bpfwpReviewAsk();
+			new bpfwpBlackFriday2026Notice();
 			new bpfwpInstallationWalkthrough();
 
 			$this->permissions = new bpfwpPermissions();
@@ -219,6 +221,7 @@ if ( ! class_exists( 'bpfwpInit', false ) ) :
 			add_action( 'load_textdomain',        array( $this, 'load_textdomain' ) );
 			add_action( 'admin_notices',		 array( $this, 'display_header_area'), 99 );
 			add_action( 'admin_notices',         array( $this, 'maybe_display_helper_notice' ) );
+			add_action( 'admin_notices', array( 'bpfwpFeatureImplementation', 'notice' ) );
 			add_action( 'admin_notices', 		 array( $this, 'maybe_display_new_plugin_notice' ) );
 			add_action( 'wp_enqueue_scripts',    array( $this, 'register_assets' ) );
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );

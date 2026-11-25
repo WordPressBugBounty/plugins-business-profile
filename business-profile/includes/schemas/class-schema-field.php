@@ -155,11 +155,11 @@ if ( ! class_exists( 'bpfwpSchemaField' ) ) :
 				'get_the_permalink',
 			);
 		
-			if ( isset( $bpfwp_controller->cpts ) ) {
-				foreach ( $bpfwp_controller->cpts->get_helper_function_options() as $helper_function ) {
-					if ( isset( $helper_function['value'] ) && is_string( $helper_function['value'] ) ) {
-						$allowed_functions[] = $helper_function['value'];
-					}
+			require_once dirname( __DIR__ ) . '/class-schema-source-policy.php';
+			foreach ( array_keys( bpfwpSchemaSourcePolicy::registry() ) as $expression ) {
+				if ( is_string( $expression ) && 0 === strpos( $expression, 'function ' ) ) {
+					$parts               = explode( ' ', $expression );
+					$allowed_functions[] = end( $parts );
 				}
 			}
 		

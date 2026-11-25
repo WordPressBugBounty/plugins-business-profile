@@ -194,22 +194,10 @@ BLOCK PATTERNS
 /***********************/
 /**** CUSTOM FIELDS ****/
 /***********************/
-.bp-custom-fields {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-}
-.bp-custom-field {
-	display: flex;
-	flex-wrap: wrap;
-	width: 100%;
-}
-.bp-custom-field label {
-	flex-basis: 140px;
-}
-.bp-custom-field-value {
-	flex-basis: calc(100% - 140px);
-}
+
+
+
+
 
 
 /****************************/
@@ -218,124 +206,39 @@ BLOCK PATTERNS
 
 /*** BASE FLEX ***/
 
-.bp-contact-card.baseflex {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	width: 100%;
-}
-.bp-contact-card.baseflex > div {
-	position: relative;
-	margin: 4px 0;
-	width: auto;
-	min-width: 400px;
-	max-width: 100%;
-	display: flex;
-}
-.bp-contact-card.baseflex > div.bp-address {
-	margin: 28px 0;
-}
-.bp-contact-card.baseflex > div.bp-opening-hours {
-	flex-direction: column;
-	margin: 48px 0;
-}
-.bp-contact-card.baseflex .bp-opening-hours .bp-title {
-	text-align: left;
-	margin-bottom: 20px;
-}
-.bp-contact-card.baseflex .bp-weekday {
-	display: flex;
-	justify-content: space-between;
-}
-.bp-contact-card.baseflex .bp-weekday:before,
-.bp-contact-card.baseflex .bp-weekday:after {
-	display: none;
-}
-.bp-contact-card.baseflex .bp-weekday-name {
-	float: none;
-	clear: none;
-	width: auto;
-}
-.bp-contact-card.baseflex .bp-times {
-	float: none;
-	clear: none;
-	width: auto;
-}
-.bp-contact-card.baseflex > div.bp-map {
-	width: 100%;
-	margin: 48px 0;
-}
 
-@media screen and (max-width: 450px) {
-	.bp-contact-card.baseflex > div {
-		min-width: 300px;
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
 
 /*** FLEX CENTERED ***/
 
-.bp-contact-card.flexcentered {
-	align-items: center;
-}
-.bp-contact-card.flexcentered > div {
-	justify-content: center;
-}
-.bp-contact-card.flexcentered .bp-address,
-.bp-contact-card.flexcentered .bp-opening-hours .bp-title {
-	text-align: center;
-}
+
+
+
 
 /*** PANELS ***/
 
-.bp-contact-card.panels {
-	flex-direction: row;
-	flex-wrap: wrap;
-	justify-content: space-between;
-}
-.bp-contact-card.panels > div {
-	width: 45%;
-	min-width: 0;
-}
-.bp-contact-card.panels > div.bp-map {
-	width: 45%;
-}
-.bp-contact-card.panels > div.bp-name,
-.bp-contact-card.panels > div.bp-address {
-	width: 100%;
-}
 
-@media screen and (max-width: 768px) {
-	.bp-contact-card.panels {
-		flex-direction: column;
-		flex-wrap: initial;
-		justify-content: initial;
-	}
-	.bp-contact-card.panels > div {
-		width: auto;
-		min-width: 0;
-		max-width: 100%;
-	}
-	.bp-contact-card.panels > div.bp-map {
-		width: 100%;
-	}
-}
-@media screen and (max-width: 450px) {
-	.bp-contact-card.panels > div {
-		min-width: 0;
-	}
-}
+
+
+
+
+
+
 
 /*** PANELS CENTERED ***/
 
-.bp-contact-card.panelscentered > div.bp-name,
-.bp-contact-card.panelscentered > div.bp-address {
-	justify-content: center;
-}
-.bp-contact-card.panelscentered > div.bp-name,
-.bp-contact-card.panelscentered > div.bp-address,
-.bp-contact-card.panelscentered .bp-opening-hours .bp-title {
-	text-align: center;
-}
+
+
 
 .bp-contact-card { overflow-wrap: anywhere; }
 .bp-contact-card > div { box-sizing: border-box; }

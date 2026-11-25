@@ -249,7 +249,7 @@ if ( ! class_exists( 'bpfwpSettings' ) ) :
 						$lat  = get_post_meta( $location, 'geo_latitude', true );
 						$lon  = get_post_meta( $location, 'geo_longitude', true );
 
-						if ( ! empty( $text ) || ( $lat && $lon ) ) {
+						if ( '' !== $text || ( '' !== $lat && '' !== $lon ) ) {
 							$result_value = array(
 								'text' => $text,
 								'lat'  => $lat,
@@ -488,7 +488,11 @@ if ( ! class_exists( 'bpfwpSettings' ) ) :
 			$sap->add_setting(
 				'bpfwp-settings',
 				'bpfwp-contact',
-				'address',
+				array(
+					'id'       => 'bpfwp-address',
+					'class'    => 'bpfwpAdminPageSettingAddress',
+					'filename' => BPFWP_PLUGIN_DIR . '/includes/admin/Address.class.php',
+				),
 				array(
 					'id'               => 'address',
 					'title'            => __( 'Address', 'business-profile' ),

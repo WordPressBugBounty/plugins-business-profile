@@ -42,7 +42,7 @@ class bpfwpPremiumHelperCompatibility {
 		}
 		$value = fspph_bpfwp_get_entitlement_contract( 1 );
 		if ( ! is_array( $value ) || 'BPFWP' !== ( $value['product'] ?? null ) || 1 !== ( $value['contract_version'] ?? null ) || 1 !== ( $value['api_version'] ?? null )
-			|| ! in_array( $value['status'] ?? null, array( 'valid', 'valid_cached', 'legacy_transition', 'trial', 'missing', 'invalid', 'revoked', 'unauthorized', 'unverifiable', 'window_exhausted', 'incompatible', 'helper_missing', 'storage_error' ), true )
+			|| ! in_array( $value['status'] ?? null, array( 'valid', 'valid_cached', 'legacy_transition', 'trial', 'communication_allowance', 'offline_activation', 'missing', 'invalid', 'revoked', 'unauthorized', 'unverifiable', 'window_exhausted', 'incompatible', 'helper_missing', 'storage_error' ), true )
 			|| ! is_int( $value['permission_level'] ?? null ) || ! in_array( $value['permission_level'], array( 1, 2 ), true )
 			|| ! is_int( $value['revision'] ?? null ) || $value['revision'] < 0 || ! is_array( $value['capabilities'] ?? null ) ) {
 			return array();
@@ -67,11 +67,14 @@ class bpfwpPremiumHelperCompatibility {
 		if ( ! is_array( $value['support_subscription'] ?? null ) || ! in_array( $value['support_subscription']['status'] ?? null, array( 'current', 'expired', 'unknown' ), true ) ) {
 			return array();
 		}
-		if ( in_array( $value['status'], array( 'valid', 'valid_cached', 'legacy_transition', 'trial' ), true ) ) {
+		if ( in_array( $value['status'], array( 'valid', 'valid_cached', 'legacy_transition', 'trial', 'communication_allowance', 'offline_activation' ), true ) ) {
 			if ( 2 !== $value['permission_level'] || $now >= $value['deadline'] || $value['deadline'] > $now + 604800 ) {
 				return array();
 			}
 			if ( 'legacy_transition' === $value['status'] && $value['deadline'] > $now + 345600 ) {
+				return array();
+			}
+			if ( in_array( $value['status'], array( 'communication_allowance', 'offline_activation' ), true ) && ! self::recovery_valid( $value, $now ) ) {
 				return array();
 			}
 			if ( in_array( $value['status'], array( 'valid', 'valid_cached' ), true ) && ( $value['last_success_at'] <= 0 || $value['deadline'] !== $value['last_success_at'] + 604800 ) ) {
@@ -87,5 +90,23 @@ class bpfwpPremiumHelperCompatibility {
 			return array();
 		}
 		return $value;
+	}
+
+	private static function recovery_valid( $value, $now ) {
+		foreach ( array( 'recovery_anchor_at', 'recovery_started_at', 'recovery_expires_at' ) as $field ) {
+			if ( ! is_int( $value[ $field ] ?? null ) || $value[ $field ] <= 0 ) {
+				return false;
+			}
+		}
+		$anchor = $value['recovery_anchor_at'];
+		$expiry = $value['recovery_expires_at'];
+		if ( $anchor > $now || $value['recovery_started_at'] > $now || $expiry <= $now || ( $value['recovery_source'] ?? null ) !== $value['status'] || ( $value['reason_code'] ?? null ) !== $value['status'] ) {
+			return false;
+		}
+		if ( 'communication_allowance' === $value['status'] ) {
+			return $expiry === $anchor + 604800 && $value['deadline'] === $expiry;
+		}
+		$segment = $anchor + ( (int) floor( ( $now - $anchor ) / 604800 ) + 1 ) * 604800;
+		return $expiry <= $anchor + 2592000 && min( $expiry, $segment ) === $value['deadline'];
 	}
 }

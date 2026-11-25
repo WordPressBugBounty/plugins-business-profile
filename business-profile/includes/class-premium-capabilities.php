@@ -59,22 +59,10 @@ class bpfwpPremiumCapabilities {
 		return bpfwpPremiumHelperCompatibility::compatible() && method_exists( 'fspphBPFWPEntitlementStore', 'paid_fence' ) ? fspphBPFWPEntitlementStore::paid_fence( $capability ) : '0 = 1';
 	}
 	public static function location_custom_fields( $id ) {
-		global $wpdb;
-		return $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = 'custom_field_values'", $id ), ARRAY_A );
+		return bpfwpFeatureImplementation::call( 'custom_fields_store', 'location_custom_fields', array( $id ), array() );
 	}
 	public static function save_location_custom_fields( $id, $expected, $values ) {
-		global $wpdb;
-		if ( ! self::allowed( 'custom_fields' ) || ! current_user_can( 'edit_post', $id ) || ! fspphBPFWPEntitlementStore::owns() ) {
-			return false;
-		}
-		$next = (string) maybe_serialize( $values );
-		$sql  = null === $expected ? $wpdb->prepare( "INSERT INTO {$wpdb->postmeta} (post_id,meta_key,meta_value) SELECT %d,'custom_field_values',%s WHERE NOT EXISTS (SELECT found FROM (SELECT meta_id AS found FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = 'custom_field_values' LIMIT 1) AS bpfwp_custom_exists)", $id, $next, $id )
-			: $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = %s WHERE meta_id = %d AND meta_value = %s", $next, $expected['meta_id'], $expected['meta_value'] );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared statement and the store's prepared authority predicate.
-		$count = $wpdb->query( $sql . ' AND ' . self::paid_fence( 'custom_fields' ) );
-		wp_cache_delete( $id, 'post_meta' );
-		$rows = self::location_custom_fields( $id );
-		return ( 1 === $count || ( 0 === $count && null !== $expected && $expected['meta_value'] === $next && fspphBPFWPEntitlementStore::owns() ) ) && 1 === count( $rows ) && $rows[0]['meta_value'] === $next;
+		return bpfwpFeatureImplementation::call( 'custom_fields_store', 'save_location_custom_fields', array( $id, $expected, $values ), false );
 	}
 
 	/** Ordinary Free saves retain inaccessible paid fields rather than defaulting them. */

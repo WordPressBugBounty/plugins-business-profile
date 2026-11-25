@@ -127,6 +127,7 @@ if ( ! function_exists( 'bpwfwp_print_contact_card' ) ) {
 				if ( apply_filters( 'bpfwp-load-frontend-assets', true ) ) {
 					wp_enqueue_style( 'dashicons' );
 					wp_enqueue_style( 'bpfwp-default' );
+					do_action( 'bpfwp_contact_card_assets' );
 				}
 			}
 
@@ -207,78 +208,7 @@ if ( ! function_exists( 'bpfwp_print_custom_fields' ) ) {
 	 * @return array
 	 */
 	function bpfwp_print_custom_fields( $location = false ) {
-		global $bpfwp_controller;
-		if ( ! bpfwpPremiumCapabilities::allowed( 'custom_fields' ) ) {
-			return array();
-		}
-
-		$return_data = array();
-
-		$custom_fields = bpfwp_decode_infinite_table_setting( $bpfwp_controller->settings->get_setting( 'custom-fields' ) );
-
-		$custom_field_values = bpfwp_setting( 'custom_field_values', $location );
-
-		if ( bpfwp_get_display( 'show_custom_fields' ) && ! empty( $custom_fields ) ) :
-			?>
-			<div class="bp-custom-fields">
-				
-				<?php
-				foreach ( $custom_fields as $custom_field ) {
-					?>
-
-					<div class="bp-custom-field">
-
-						<label for='bp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>'>
-							<?php echo esc_html( $custom_field->name ); ?>
-						</label>
-
-						<?php $field_value = ! empty( $custom_field_values[ $custom_field->id ] ) ? $custom_field_values[ $custom_field->id ] : ''; ?>
-
-						<?php $field_value = is_array( $field_value ) ? implode( ', ', $field_value ) : $field_value; ?>
-
-						<div class='bp-custom-field-value' id='bp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>'>
-
-							<?php
-							if ( $custom_field->type == 'file' ) {
-								?>
-							
-								<a href='<?php echo esc_attr( $field_value ); ?>' download> 
-									<?php echo ! empty( $field_value ) ? esc_html( basename( $field_value ) ) : ''; ?>
-								</a>
-
-								<?php
-							} elseif ( $custom_field->type == 'link' ) {
-								?>
-
-								<?php
-								if ( $field_value != '' ) {
-									?>
-							
-									<a href='<?php echo esc_attr( $field_value ); ?>' > 
-										<?php echo esc_html( $field_value ); ?>
-									</a>
-
-								<?php } ?>
-		
-								<?php
-							} else {
-								?>
-								
-								<?php echo esc_html( $field_value ); ?>
-
-							<?php } ?>
-
-						</div>
-
-					</div>
-
-				<?php } ?>
-
-			</div>
-			<?php
-		endif;
-
-		return $return_data;
+		return bpfwpFeatureImplementation::call( 'card', 'custom_fields', array( $location ), array() );
 	}
 }
 
@@ -334,7 +264,7 @@ if ( ! function_exists( 'bpwfwp_print_address' ) ) {
 
 		$address = bpfwp_setting( 'address', $location );
 
-		if ( empty( $address['text'] ) ) {
+		if ( ! isset( $address['text'] ) || ! is_scalar( $address['text'] ) || '' === (string) $address['text'] ) {
 			return $return_data;
 		}
 		?>
@@ -353,8 +283,15 @@ if ( ! function_exists( 'bpwfwp_print_address' ) ) {
 		<?php endif; ?>
 
 		<?php if ( bpfwp_get_display( 'show_get_directions' ) ) : ?>
+			<?php
+			$name        = $bpfwp_controller->settings->get_setting( 'name', $location );
+			$name        = is_scalar( $name ) ? wp_strip_all_tags( (string) $name ) : '';
+			$destination = trim( $name . ' ' . wp_strip_all_tags( (string) $address['text'] ) );
+			$destination = preg_replace( '/\s+/u', ' ', $destination );
+			$url         = 'https://maps.google.com/maps?saddr=current+location&daddr=' . rawurlencode( $destination );
+			?>
 		<div class="bp-directions">
-			<a href="//maps.google.com/maps?saddr=current+location&daddr=<?php echo urlencode( esc_attr( $address['text'] ) ); ?>" target="_blank"><?php echo esc_html( $bpfwp_controller->settings->get_setting( 'label-get-directions' ) ); ?></a>
+			<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $bpfwp_controller->settings->get_setting( 'label-get-directions' ) ); ?></a>
 		</div>
 		<?php endif;
 
@@ -988,25 +925,7 @@ function bpfwp_get_contact_card_fields() {
 		'parent_organization' => 'bpfwp_print_parent_organization',
 	);
 
-	$element_order = (array) json_decode(
-		$bpfwp_controller->settings->get_setting( 'contact-card-elements-order' )
-	);
-
-	$ordered_callbacks = array();
-
-	/**
-	 * The stored setting controls component order only. Callback values must
-	 * originate from the callback registry defined in PHP and must never be
-	 * derived from persisted setting values.
-	 */
-	foreach ( array_keys( $element_order ) as $component ) {
-		if ( array_key_exists( $component, $callbacks ) ) {
-			$ordered_callbacks[ $component ] = $callbacks[ $component ];
-			unset( $callbacks[ $component ] );
-		}
-	}
-
-	return $ordered_callbacks + $callbacks;
+	return apply_filters( 'bpfwp_contact_component_order', $callbacks );
 }
 
 function bpfwp_get_time_label( $time ) {
@@ -1100,52 +1019,7 @@ if ( ! function_exists( 'bpfwp_add_custom_styling' ) ) {
 	 * @since  2.3.4
 	 */
 	function bpfwp_add_custom_styling() {
-		if ( ! bpfwpPremiumCapabilities::allowed( 'styling' ) ) {
-			return;
-		}
-		global $bpfwp_controller;
-		$styling = '<style>';
-		if ( $bpfwp_controller->settings->get_setting( 'styling-map-width' ) != '' ) {
-			$styling .= '.bp-map { width: ' . $bpfwp_controller->settings->get_setting( 'styling-map-width' ) . ' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-disable-icons' ) ) {
-			$styling .= '.bp-contact-card > div:before, .bp-title:before { display: none !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-main-font-family' ) != '' ) {
-			$styling .= '.bp-contact-card, .bp-contact-card a { font-family: \'' . $bpfwp_controller->settings->get_setting( 'styling-main-font-family' ) . '\' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-main-font-size' ) != '' ) {
-			$styling .= '.bp-contact-card, .bp-contact-card a { font-size: ' . $bpfwp_controller->settings->get_setting( 'styling-main-font-size' ) . ' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-main-text-color' ) != '' ) {
-			$styling .= '.bp-contact-card { color: ' . $bpfwp_controller->settings->get_setting( 'styling-main-text-color' ) . ' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-name-font-family' ) != '' ) {
-			$styling .= '.bp-name { font-family: \'' . $bpfwp_controller->settings->get_setting( 'styling-name-font-family' ) . '\' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-name-font-size' ) != '' ) {
-			$styling .= '.bp-name { font-size: ' . $bpfwp_controller->settings->get_setting( 'styling-name-font-size' ) . ' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-name-text-color' ) != '' ) {
-			$styling .= '.bp-name { color: ' . $bpfwp_controller->settings->get_setting( 'styling-name-text-color' ) . ' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-heading-font-family' ) != '' ) {
-			$styling .= '.bp-title { font-family: \'' . $bpfwp_controller->settings->get_setting( 'styling-heading-font-family' ) . '\' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-heading-font-size' ) != '' ) {
-			$styling .= '.bp-title { font-size: ' . $bpfwp_controller->settings->get_setting( 'styling-heading-font-size' ) . ' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-heading-text-color' ) != '' ) {
-			$styling .= '.bp-title { color: ' . $bpfwp_controller->settings->get_setting( 'styling-heading-text-color' ) . ' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-link-color' ) != '' ) {
-			$styling .= '.bp-contact-card a { color: ' . $bpfwp_controller->settings->get_setting( 'styling-link-color' ) . ' !important; }';
-		}
-		if ( $bpfwp_controller->settings->get_setting( 'styling-link-hover-color' ) != '' ) {
-			$styling .= '.bp-contact-card a:hover { color: ' . $bpfwp_controller->settings->get_setting( 'styling-link-hover-color' ) . ' !important; }';
-		}
-		$styling .= '</style>';
-		return $styling;
+		return bpfwpFeatureImplementation::call( 'card', 'styling', array(), '' );
 	}
 }
 

@@ -101,27 +101,6 @@ jQuery( document ).ready( function( $ ) {
 	} );
 } );
 
-// Automatically set the ID for each new custom field
-jQuery(document).ready(function($){
-
-	$( '.sap-new-admin-add-button' ).on( 'click', function() {
-
-		setTimeout( ewd_ufaq_field_added_handler, 500);
-	});
-});
-
-function ewd_ufaq_field_added_handler() {
-
-	var highest = 0;
-	jQuery( '.sap-infinite-table input[data-name="id"]' ).each( function() {
-		highest = Math.max( highest, this.value );
-	});
-
-	jQuery( '.sap-infinite-table  tbody tr:last-of-type span.sap-infinite-table-hidden-value' ).html( highest + 1 );
-	jQuery( '.sap-infinite-table  tbody tr:last-of-type input[data-name="id"]' ).val( highest + 1 );
-}
-
-
 //SETTINGS PREVIEW SCREENS
 
 jQuery( document ).ready( function() {

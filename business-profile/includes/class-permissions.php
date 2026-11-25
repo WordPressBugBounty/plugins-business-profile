@@ -50,12 +50,18 @@ class bpfwpPermissions {
 			}
 			$caps = $contract['capabilities'];
 			if ( in_array( $permission_type, array( 'premium', 'locations' ), true ) ) {
-				return ! empty( $caps );
+				foreach ( $caps as $capability ) {
+					if ( bpfwpFeatureImplementation::available( $capability ) ) {
+						return true;
+					}
+				}
+				return false;
 			}
 			if ( 'integrations' === $permission_type ) {
-				return in_array( 'article_schema', $caps, true ) && in_array( 'woocommerce_schema', $caps, true );
+				return in_array( 'article_schema', $caps, true ) && in_array( 'woocommerce_schema', $caps, true )
+					&& bpfwpFeatureImplementation::available( 'article_schema' ) && bpfwpFeatureImplementation::available( 'woocommerce_schema' );
 			}
-			return in_array( $permission_type, $caps, true );
+			return in_array( $permission_type, $caps, true ) && bpfwpFeatureImplementation::available( $permission_type );
 		}
 
 		public function update_permissions() {

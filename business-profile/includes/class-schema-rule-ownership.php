@@ -25,38 +25,7 @@ class bpfwpSchemaRuleOwnership {
 		);
 	}
 	public static function definition( $origin ) {
-		$article = 'automatic_article' === $origin;
-		return array(
-			'schema_target_type'  => 'post_type',
-			'schema_target_value' => $article ? 'post' : 'product',
-			'schema_type'         => $article ? 'Article' : 'Product',
-			'default_display'     => 'on',
-			'field_defaults'      => $article ? array(
-				'_author_name'           => 'function display_name get_the_author_meta',
-				'_datePublished'         => 'function get_the_date',
-				'_dateModified'          => 'function get_the_modified_date',
-				'_headline'              => 'function get_the_title',
-				'_image'                 => 'function bpfwp_get_post_image_url',
-				'_description'           => 'function get_the_excerpt',
-				'_publisher_name'        => 'option blogname',
-				'_publisher_logo_height' => 'function bpfwp_get_site_logo_height',
-				'_publisher_logo_width'  => 'function bpfwp_get_site_logo_width',
-				'_publisher_logo_url'    => 'function bpfwp_get_site_logo_url',
-			) : array(
-				'_image'                           => 'function bpfwp_get_post_image_url',
-				'_description'                     => 'function get_the_excerpt',
-				'_sku'                             => 'meta _sku',
-				'_review_reviewRating_ratingValue' => 'function bpfwp_wc_get_most_recent_review_rating',
-				'_review_reviewBody'               => 'function bpfwp_wc_get_most_recent_review_body',
-				'_review_author_name'              => 'function bpfwp_wc_get_most_recent_review_author',
-				'_aggregateRating_ratingValue'     => 'meta _wc_average_rating',
-				'_aggregateRating_reviewCount'     => 'meta _wc_review_count',
-				'_offers_priceCurrency'            => 'option woocommerce_currency',
-				'_offers_price'                    => 'meta _price',
-				'_offers_pricevalidUntil'          => 'meta _sale_price_dates_to',
-				'_offers_availability'             => 'meta _stock_status',
-			),
-		);
+		return bpfwpFeatureImplementation::call( 'generators', 'definition', array( $origin ), array() );
 	}
 	public static function candidate( $id ) {
 		$post = get_post( $id );

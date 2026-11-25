@@ -105,9 +105,6 @@ class bpfwpDashboard {
 		
 				<?php
 				do_action( 'bpfwp_license_status_card' );
-				if ( ! bpfwpPremiumHelperCompatibility::compatible() && bpfwpPremiumHelperCompatibility::has_license_history() ) {
-					echo '<div class="bpfwp-license-status"><p>' . esc_html__( 'Update FSP Premium Helper to restore compatible Premium access. Your settings are retained.', 'business-profile' ) . '</p></div>';
-				}
 				if ( ! $permission || $trial_active ) {
 					$premium_info  = '<div class="bpfwp-dashboard-new-widget-box ewd-widget-box-full">';
 					$premium_info .= '<div class="bpfwp-dashboard-new-widget-box-top">';

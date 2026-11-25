@@ -1,35 +1,4 @@
 jQuery(document).ready(function() {
-	jQuery('.bpfwp-schema-defaults-helper').on('click', function() {
-		jQuery('.bpfwp-schema-defaults-helper-box').removeClass('bpfwp-hidden');
-		jQuery('.bpfwp-schema-defaults-helper-background').removeClass('bpfwp-hidden');
-
-		jQuery('.bpfwp-schema-defaults-helper-box').data('field_id', jQuery(this).data('field_id'));
-	});
-
-	jQuery('.bpfwp-schema-defaults-helper-box-exit').on('click', function() {
-		jQuery('.bpfwp-schema-defaults-helper-box').addClass('bpfwp-hidden');
-		jQuery('.bpfwp-schema-defaults-helper-background').addClass('bpfwp-hidden');
-	});
-
-	jQuery('.bpfwp-schema-defaults-helper-background').on('click', function() {
-		jQuery('.bpfwp-schema-defaults-helper-box').addClass('bpfwp-hidden');
-		jQuery('.bpfwp-schema-defaults-helper-background').addClass('bpfwp-hidden');
-	});
-	jQuery('.bpfwp-schema-defaults-helper-box-exit').on('click', function() {
-		jQuery('.bpfwp-schema-defaults-helper-box').addClass('bpfwp-hidden');
-		jQuery('.bpfwp-schema-defaults-helper-background').addClass('bpfwp-hidden');
-	});
-
-	jQuery('.bpfwp-schema-defaults-helper-option').on('click', function() {
-		var field_id = jQuery(this).parent().parent().parent().parent().data('field_id');
-		jQuery('input[data-field_id="' + field_id + '"].bpfwp-schema-defaults-field').val( jQuery(this).data('helper_value') );
-
-		jQuery('.bpfwp-schema-defaults-helper-box').addClass('bpfwp-hidden');
-		jQuery('.bpfwp-schema-defaults-helper-background').addClass('bpfwp-hidden');
-
-		jQuery('.bpfwp-schema-defaults-helper-box').removeData('field_id');
-	});
-
 	jQuery('.bpfwp-add-repeatable-field').on('click', function() {
 		var schema_type = jQuery(this).data('schema_type');
 		var field_name = jQuery(this).data('field_name');

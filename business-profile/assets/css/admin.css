@@ -94,116 +94,26 @@
 /****************************
 * SCHEMA DEFAULTS HELPERS
 ****************************/
-.bpfwp-meta-input input[type="text"].bpfwp-schema-defaults-field {
-  width: calc(100% - 36px);
-  border-right: none;
-  margin-right: 0;
-  float: left;
-}
-.bpfwp-schema-defaults-helper {
-  display: block;
-  position: relative;
-  background: #1b335f;
-  color: #ffffff;
-  width: 20px;
-  font-size: 14px;
-  padding: 8px 5px 0px 5px;
-  height: 24px;
-  border-left: none;
-  float: left;
-  text-align: center;
-  cursor: pointer;
-  left: -4px;
-  border-top-right-radius: 5px;
-  border-bottom-right-radius: 5px;
-}
+.bpfwp-meta-input input[type="text"].bpfwp-schema-defaults-field { width: 100%; }
 
-.bpfwp-schema-defaults-helper-box {
-  position: fixed;
-  background: #ffffff;
-  top: 10vh;
-  width: 90%;
-  max-width: 960px;
-  height: 80vh;
-  margin: 0 auto;
-  left: 0;
-  right: 0;
-  z-index: 10001;
-}
-.bpfwp-schema-defaults-helper-box-inside {
-	position: relative;
-	float: left;
-	width: calc(100% - 72px);
-  height: calc(100% - 24px);
-  padding: 0 24px;
-	border: 6px solid #eee;
-	margin: 6px;
-	overflow-y: scroll;
-}
-.bpfwp-schema-defaults-helper-box-exit {
-	position: absolute;
-	top: 0;
-	right: 0;
-	width: 24px;
-	height: 24px;
-	background: #eee;
-	font-size: 16px;
-	font-weight: bold;
-	text-align: center;
-	text-transform: uppercase;
-	cursor: pointer;
-}
 
-.bpfwp-schema-defaults-helper-box h4 {
-  margin: 1.33em 0 0.5em;
-}
 
-.bpfwp-schema-defaults-helper-background {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  background: rgba(210,210,210,0.75);
-  top: 0;
-  left: 0;
-  z-index: 10000;
-}
 
-.bpfwp-schema-defaults-helper-metas-container {
-  margin-bottom: 8px;
-}
 
-.bpfwp-schema-defaults-helper-option {
-  cursor: pointer;
-  position: relative;
-  float: left;
-  width: 100%;
-}
-.bpfwp-schema-defaults-helper-option:hover {
-  background: rgba(27,51,95,.1);
-}
-.bpfwp-schema-defaults-helper-option-name {
-  width: 180px;
-  float: left;
-}
-.bpfwp-schema-defaults-helper-option-description {
-  width: calc(100% - 231px);
-  float: left;
-}
-.bpfwp-schema-defaults-helper-option-name {
-  border-left: 1px solid #ccc;
-  border-right: 1px solid #ccc;
-  border-bottom: 1px solid #ccc;
-  padding: 4px 12px;
-}
-.bpfwp-schema-defaults-helper-option-description {
-  border-right: 1px solid #ccc;
-  border-bottom: 1px solid #ccc;
-  padding: 4px 12px;
-}
-.bpfwp-schema-defaults-helper-option:first-of-type .bpfwp-schema-defaults-helper-option-name,
-.bpfwp-schema-defaults-helper-option:first-of-type .bpfwp-schema-defaults-helper-option-description {
-  border-top: 1px solid #ccc;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /*** UPGRADE BANNER ***/
@@ -404,7 +314,6 @@ NEW DASHBOARD
 .business-profile_page_bpfwp-settings .bpfwp-admin-header-menu,
 .post-type-schema .bpfwp-admin-header-menu,
 .post-type-location .bpfwp-admin-header-menu,
-.business-profile_page_bpfwp-custom-fields .bpfwp-admin-header-menu,
 .business-profile_page_bpfwp-schema-ownership .bpfwp-admin-header-menu,
 .business-profile_page_fspph-bpfwp-bulk-hours .bpfwp-admin-header-menu,
 .admin_page_fspph-bpfwp-bulk-hours .bpfwp-admin-header-menu {
@@ -1935,31 +1844,11 @@ RESPONSIVE
 /******************************************************************
 NEW STYLING FOR ADD/DELETE AREAS LIKE CUSTOM FIELDS
 ******************************************************************/
-.sap-infinite-table table th {
-  padding: 0 10px !important;
-}
-.bpfwp-new-admin-add-button {
-  position: relative;
-  float: left;
-  width: calc(100% - 4px);
-  border: 2px dotted #bbb;
-  text-align: center;
-  padding: 12px 0;
-  color: #999;
-}
-.bpfwp-new-admin-add-button:hover {
-  background: #f5f5f5;
-  color: #888;
-}
-.sap-infinite-table-row-delete,
-.bpfwp-custom-fields-add-nutrional-information {
-  cursor: pointer;
-  color: #1b335f;
-}
-.sap-infinite-table-row-delete:hover,
-.bpfwp-custom-fields-add-nutrional-information:hover {
-  color: #4366A6;
-}
+
+
+
+
+
 
 
 /*****
@@ -2292,27 +2181,11 @@ About Us page
 /****************************/
 /**** CUSTOM FIELDS PAGE ****/
 /****************************/
-.business-profile_page_bpfwp-custom-fields {
-  background: #fff;
-}
-.bpfwp-custom-fields-table-div {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-}
-.bpfwp-custom-field {
-	display: flex;
-	flex-wrap: wrap;
-	width: 100%;
-  margin: 20px 0;
-}
-.bpfwp-custom-field label {
-  font-weight: bold;
-	flex-basis: 140px;
-}
-.bpfwp-custom-field-value {
-	flex-basis: calc(100% - 140px);
-}
+
+
+
+
+
 
 .bpfwp-hidden {
   display: none !important;

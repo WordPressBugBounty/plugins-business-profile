@@ -5,7 +5,7 @@ Plugin URL: https://www.fivestarplugins.com/plugins/business-profile/
 Requires at Least: 5.3
 Tested Up To: 7.1
 Tags: business profile, contact card, schema, structured data, google map
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv3
 License URI:http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -291,6 +291,13 @@ You'll find more help in the [User Guide](https://doc.fivestarplugins.com/plugin
 
 == Changelog ==
 
+= 2.6.0 (2026-11-25) =
+- **IMPORTANT NOTE: This is release 3 of a 4-part series. Full documentation for a number of the new features is not yet available, and will be added once the 4th update in the series is completed. Please delay updating until the final update round if documentation is required.**
+- **If you are using the premium version, please make sure to also update the FSP Premium Helper plugin to version 0.3.0 at the same time.**
+- Several updates have been made to separate and streamline the functionality of the premium version via the FSP Premium Helper plugin.
+- Fixed repeated encoding of apostrophes, quotes and ampersands in the business address field. Improved preservation of backslashes, zero values and multiline text.
+- Updated the Google Maps directions link to include the business name.
+
 = 2.5.0 (2026-10-22) =
 - **IMPORTANT NOTE: This is release 2 of a 4-part series. Full documentation for a number of the new features is not yet available, and will be added once the 4th update in the series is completed. Please delay updating until the final update round if documentation is required.**
 - Added (premium) bulk holiday hours editing for selected locations, with previews, resumable batches and per-location recovery available for seven days. (This is accessible from the new Bulk Holiday Hours menu item found under Business Profile in the WP sidebar menu.)
@@ -531,5 +538,5 @@ You'll find more help in the [User Guide](https://doc.fivestarplugins.com/plugin
 
 == Upgrade Notice ==
 
-= 2.5.0 =
-Schemas and Locations administration now requires the manage_options capability. Standard Editors can still edit schema values on posts and pages they are authorized to edit. This is release 2 of a 4-part series. Full documentation for a number of the new features is not yet available, and will be added once the 4th update in the series is completed. Please delay updating until the final update round if documentation is required.
+= 2.6.0 =
+Several updates have been made to separate and streamline the functionality of the premium version via the FSP Premium Helper plugin. If you are using the premium version, please make sure to also update the FSP Premium Helper plugin to version 0.3.0 at the same time.

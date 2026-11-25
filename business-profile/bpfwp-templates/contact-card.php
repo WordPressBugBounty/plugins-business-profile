@@ -96,16 +96,19 @@
 
 global $bpfwp_controller;
 
-// Layout
-$layout = $bpfwp_controller->settings->get_setting( 'styling-contact-card-layout' );
-( $layout and $layout != 'default' ) ? $baseflex_class = ' baseflex' : $baseflex_class ='';
-( $layout and $layout == 'flexcentered' ) ? $flexcentered_class = ' flexcentered' : $flexcentered_class ='';
-( $layout and ( $layout == 'panels' or $layout == 'panelscentered' ) ) ? $panels_class = ' panels' : $panels_class ='';
-( $layout and $layout == 'panelscentered' ) ? $panelscentered_class = ' panelscentered' : $panelscentered_class ='';
+$bpfwp_card_classes = apply_filters( 'bpfwp_contact_card_classes', array( 'bp-contact-card' ) );
+$bpfwp_card_classes = array_values(
+	array_filter(
+		(array) $bpfwp_card_classes,
+		static function ( $card_class ) {
+			return is_string( $card_class ) && sanitize_html_class( $card_class ) === $card_class;
+		}
+	)
+);
 
 $json_ld_data = array( 'type' => bpfwp_setting( 'schema-type', bpfwp_get_display( 'location' ) ) );
 ?>
-<address class="bp-contact-card<?php echo $baseflex_class; ?><?php echo $flexcentered_class; ?><?php echo $panels_class; ?><?php echo $panelscentered_class; ?>">
+<address class="<?php echo esc_attr( implode( ' ', $bpfwp_card_classes ) ); ?>">
     <?php if ( bpfwp_setting( 'image', bpfwp_get_display( 'location' ) ) ) : ?>
         <?php $json_ld_data['image'] = wp_get_attachment_url( bpfwp_setting( 'image', bpfwp_get_display( 'location' ) ) ); ?>
     <?php endif; ?>

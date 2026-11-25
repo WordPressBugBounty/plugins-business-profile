@@ -306,18 +306,6 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 
 			);
 
-			if ( ! empty( $bpfwp_controller->settings->get_setting( 'custom-fields' ) ) ) {
-
-				// Metabox to enter values for custom fields.
-				$meta_boxes[] =	array(
-					'id'        => 'bpfwp_custom_fields_metabox',
-					'title'     => __( 'Custom Fields', 'business-profile' ),
-					'callback'  => array( $this, 'print_custom_fields_metabox' ),
-					'post_type' => $this->location_cpt_slug,
-					'context'   => 'normal',
-					'priority'  => 'default',
-				);
-			}
 
 			// Create filter so addons can modify the metaboxes.
 			$meta_boxes = apply_filters( 'bpfwp_meta_boxes', $meta_boxes );
@@ -440,7 +428,7 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 						<?php
 						$geo_latitude = get_post_meta( $post->ID, 'geo_latitude', true );
 						$geo_longitude = get_post_meta( $post->ID, 'geo_longitude', true );
-						if ( empty( $geo_latitude ) || empty( $geo_longitude ) ) :
+						if ( '' === $geo_latitude || '' === $geo_longitude ) :
 							esc_html_e( 'No map coordinates set.', 'business-profile' );
 						else : ?>
 							<?php echo esc_textarea( get_post_meta( $post->ID, 'geo_latitude', true ) ) . esc_html_x( ', ', 'separates latitude and longitude', 'business-profile' ) . esc_textarea ( get_post_meta( $post->ID, 'geo_longitude', true ) ); ?>
@@ -643,111 +631,7 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 		 * @return void
 		 */
 		public function print_custom_fields_metabox( $post ) {
-			echo '<input type="hidden" name="bpfwp-custom-fields-present" value="1">';
-			global $bpfwp_controller;
-
-			$custom_fields = bpfwp_decode_infinite_table_setting( $bpfwp_controller->settings->get_setting( 'custom-fields' ) );
-
-			$custom_field_values = is_array( get_post_meta( $post->ID, 'custom_field_values', true ) ) ? get_post_meta( $post->ID, 'custom_field_values', true ) : array();
-
-			?>
-
-			<div class="bpfwp-meta-input bpfwp-meta-custom-fields">
-				
-				<?php foreach ( $custom_fields as $custom_field ) { ?>
-
-					<div class="bpfwp-meta-input">
-
-						<label for='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>'>
-							<?php echo esc_html( $custom_field->name ); ?>
-						</label>
-
-						<?php $options = explode( ',', $custom_field->options ); ?>
-
-						<?php $field_value = ! empty( $custom_field_values[ $custom_field->id ] ) ? $custom_field_values[ $custom_field->id ] : ''; ?>
-
-						<?php if ( $custom_field->type == 'textarea' ) { ?>
-		
-								<textarea name='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>'>
-									<?php echo esc_html( $field_value ); ?>
-								</textarea>
-		
-						<?php } elseif ( $custom_field->type == 'select' ) { ?>
-							<?php if ( ! empty( $options ) ) { ?>
-		
-								<select name='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>'>
-									<?php foreach ( $options as $option ) { ?>
-		
-										<option value='<?php echo esc_attr( $option ); ?>' <?php echo ( $option == $field_value ? 'selected' : '' ); ?> >
-											<?php echo esc_html( $option ); ?>
-										</option>
-									<?php } ?>
-								</select>
-		
-							<?php } ?>
-						<?php } elseif ( 'checkbox' === $custom_field->type ) { ?>
-							<?php $field_value = is_array( $field_value ) ? $field_value : array(); ?>
-							<?php if ( ! empty( $options ) ) { ?>
-		
-								<div class='bpfwp-fields-page-radio-checkbox-container'>
-									<?php foreach ( $options as $option ) { ?>
-		
-										<div class='bpfwp-fields-page-radio-checkbox-each'>
-											<input type='checkbox' name='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>[]' value='<?php echo esc_attr( $option ); ?>' <?php echo ( in_array( $option, $field_value ) ? 'checked' : '' ); ?> />
-											<?php echo esc_html( $option ); ?>
-										</div>
-									<?php } ?>
-								</div>
-		
-							<?php } ?>
-						<?php } elseif ( $custom_field->type == 'radio' ) { ?>
-							<?php if ( ! empty( $options ) ) { ?>
-		
-								<div class='bpfwp-fields-page-radio-checkbox-container'>
-									<?php foreach ( $options as $option ) { ?>
-		
-										<div class='bpfwp-fields-page-radio-checkbox-each'>
-											<input type='radio' name='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>' value='<?php echo esc_attr( $option ); ?>' <?php echo ( $option == $field_value ? 'checked' : '' ); ?> />
-											<?php echo esc_html( $option ); ?>
-										</div>
-									<?php } ?>
-								</div>
-		
-							<?php } ?>
-						<?php } elseif ( $custom_field->type == 'date' ) { ?>
-		
-							<input type='date' class='bpfwp-jquery-datepicker' name='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>' value='<?php echo esc_attr( $field_value ); ?>' />
-		
-						<?php } elseif ( $custom_field->type == 'datetime' ) { ?>
-		
-							<input type='datetime-local' name='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>' value='<?php echo esc_attr( $field_value ); ?>' />
-						
-						<?php } elseif ( $custom_field->type == 'file' ) { ?>
-	
-							<div class='bpfwp-fields-page-file-preview'>
-	
-								<span>
-									<?php _e( 'Current File:', 'business-profile' ); ?> <?php echo ! empty( $field_value ) ? esc_html( basename( $field_value ) ) : ''; ?>
-								</span>
-	
-							</div>
-
-							<input type='hidden' name='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>' value='<?php echo esc_attr( $field_value ); ?>' />
-	
-							<input type='file' id='bpfwp-<?php echo esc_attr( $custom_field->name ); ?>' name='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>' />
-	
-						<?php } else { ?>
-		
-							<input type='text' id='bpfwp-<?php echo esc_attr( $custom_field->name ); ?>' name='bpfwp-custom-field-<?php echo esc_attr( $custom_field->id ); ?>' value='<?php echo esc_attr( $field_value ); ?>' size='25' />
-		
-						<?php } ?>
-					</div>
-
-				<?php } ?>
-
-			</div>
-
-			<?php
+			return bpfwpFeatureImplementation::call( 'custom_fields', 'print_custom_fields_metabox', array( $post ), null );
 		}
 
 		/**
@@ -931,14 +815,7 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 				</select>
 			</div>
 
-			<div class="bpfwp-schema-defaults-helper-background bpfwp-hidden"></div>
-			<div class="bpfwp-schema-defaults-helper-box bpfwp-hidden">
-				<div class="bpfwp-schema-defaults-helper-box-inside">
-					<h3><?php esc_html_e( 'Available Default Values', 'business-profile' ); ?></h3>
-					<?php $this->print_helper_box_select(); ?>
-					<div class='bpfwp-schema-defaults-helper-box-exit'>x</div>
-				</div>
-			</div>
+			<?php do_action( 'bpfwp_schema_default_controls', $post ); ?>
 
 			<div class="bpfwp-meta-input bpfwp-meta-field_defaults">
 				<label for="field_defaults" class="default-label">
@@ -998,9 +875,7 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 				echo '<label for="field_defaults">' . esc_html( $field->name ) . '</label>';
 				//echo '<div class="bpfwp-clear"></div>';
 				echo '<input type="text" class="bpfwp-schema-defaults-field" name="field_defaults[' . esc_attr( $field_prefix ) . '_' . esc_attr( $field->slug ) . ']" value="' . ( isset( $field_defaults[ $field_prefix . '_' . $field->slug ] ) ? esc_attr( $field_defaults[ $field_prefix . '_' . $field->slug ] ) : '' ) . '" placeholder="' . esc_attr( $field->callback ) . '" data-field_id="' . esc_attr( $this->field_id ) . '">';
-				if ( $bpfwp_controller->settings->get_setting( 'schema-default-helpers' ) ) {
-					echo '<span class="bpfwp-schema-defaults-helper dashicons dashicons-arrow-down-alt2" data-field_id="' . esc_attr( $this->field_id ) . '"></span>';
-				}
+				do_action( 'bpfwp_schema_default_trigger', $this->field_id );
 				echo '<div class="bpfwp-clear"></div>';
 
 				++$this->field_id;
@@ -1226,7 +1101,8 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 				}
 
 				if ( $new !== $cur ) {
-					update_post_meta( $post_id, $key, $new );
+					// Metadata APIs unslash their input; preserve the already-normalized business value.
+					update_post_meta( $post_id, $key, wp_slash( $new ) );
 				}
 			}
 
@@ -1238,62 +1114,7 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 					set_transient( 'bpfwp_schema_error_' . get_current_user_id(), $result->get_error_message(), 60 );
 				}
 			}
-			$custom_lock = bpfwpPremiumCapabilities::acquire( 'custom_fields' );
-			if ( is_wp_error( $custom_lock ) ) {
-				return $post_id;
-			}
-			try {
-				$custom_fields = bpfwp_decode_infinite_table_setting( $bpfwp_controller->settings->get_setting( 'custom-fields' ) );
-
-				$custom_rows = bpfwpPremiumCapabilities::location_custom_fields( $post_id );
-				if ( count( $custom_rows ) > 1 ) {
-					return $post_id;
-				}
-				$custom_expected     = $custom_rows[0] ?? null;
-				$custom_field_values = null === $custom_expected ? array() : maybe_unserialize( $custom_expected['meta_value'] );
-				$custom_field_values = is_array( $custom_field_values ) ? $custom_field_values : array();
-
-				foreach ( $custom_fields as $custom_field ) {
-
-					$input_name = 'bpfwp-custom-field-' . $custom_field->id;
-					if ( ! isset( $_POST[ $input_name ] ) && empty( $_FILES[ $input_name ]['name'] ) ) {
-						if ( 'checkbox' !== $custom_field->type || empty( $_POST['bpfwp-custom-fields-present'] ) ) {
-							continue;
-						}
-						$_POST[ $input_name ] = array();
-					}
-
-					if ( $custom_field->type == 'file' ) {
-
-						if ( empty( $_FILES[ $input_name ]['name'] ) ) {
-
-							$field_value = sanitize_text_field( wp_unslash( $_POST[ $input_name ] ) );
-						} else {
-
-							if ( ! current_user_can( 'upload_files' ) ) {
-								return $post_id;
-							}
-							$uploaded_file = wp_handle_upload( $_FILES[ $input_name ], array( 'test_form' => false ) );
-							if ( ! isset( $uploaded_file['url'] ) ) {
-								return $post_id;
-							}
-							$field_value = $uploaded_file['url'];
-						}
-					} elseif ( 'checkbox' === $custom_field->type ) {
-
-						$field_value = ( isset( $_POST[ $input_name ] ) and is_array( $_POST[ $input_name ] ) ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST[ $input_name ] ) ) : array();
-					} else {
-
-						$field_value = sanitize_text_field( wp_unslash( $_POST[ $input_name ] ) );
-					}
-
-					$custom_field_values[ $custom_field->id ] = $field_value;
-				}
-
-				bpfwpPremiumCapabilities::save_location_custom_fields( $post_id, $custom_expected, $custom_field_values );
-			} finally {
-				bpfwpPremiumCapabilities::release();
-			}
+			bpfwpFeatureImplementation::call( 'custom_fields', 'save_location_meta', array( $post_id ), $post_id );
 
 			return $post_id;
 		}
@@ -1463,27 +1284,7 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 		 * @access public
 		 */
 		public function print_helper_box_select() {
-			if ( ! current_user_can( 'manage_options' ) || ! bpfwpPremiumCapabilities::allowed( 'schema_default_helpers' ) ) {
-				return;
-			}
-
-			?>
-			<div class="bpfwp-schema-defaults-helper-container">
-				<h4><?php esc_html_e( 'Functions', 'business-profile' ); ?></h4>
-					<div class="bpfwp-schema-defaults-helper-functions-container">
-						<?php $this->print_helper_options( 'function', $this->get_helper_function_options() ); ?>
-					</div>
-				<h4><?php esc_html_e( 'Options', 'business-profile' ); ?></h4>
-					<div class="bpfwp-schema-defaults-helper-options-container">
-						<?php $this->print_helper_options( 'option', $this->get_helper_option_options() ); ?>
-					</div>
-				<h4><?php esc_html_e( 'Meta', 'business-profile' ); ?></h4>
-					<div class="bpfwp-schema-defaults-helper-metas-container">
-						<?php $this->print_helper_options( 'meta', $this->get_helper_meta_options() ); ?>
-					</div>
-			</div>
-
-			<?php
+			return bpfwpFeatureImplementation::call( 'schema_helpers', 'print_helper_box_select', array(), null );
 		}
 
 		/**
@@ -1494,23 +1295,7 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 		 * @param  array $options The functions, options or metas that should be displayed.
 		 */
 		public function print_helper_options( $operation, $options ) {
-			if ( ! current_user_can( 'manage_options' ) || ! bpfwpPremiumCapabilities::allowed( 'schema_default_helpers' ) ) {
-				return;
-			}
-			require_once BPFWP_PLUGIN_DIR . '/includes/class-schema-source-policy.php';
-			foreach ( $options as $option ) {
-				if ( ! isset( $option['value'] ) || ! bpfwpSchemaSourcePolicy::is_registered( $operation . ' ' . $option['value'] ) ) {
-					continue;
-				}
-				?>
-			<div class="bpfwp-schema-defaults-helper-option" data-helper_value="<?php echo esc_attr( $operation . ' ' . $option['value'] ); ?>">
-				<div class="bpfwp-schema-defaults-helper-option-name"><?php echo esc_html( $option['display_name'] ); ?></div>
-				<div class="bpfwp-schema-defaults-helper-option-description"><?php echo esc_html( $option['description'] ); ?></div>
-			</div>
-			<div class="bpfwp-clear"></div>
-
-				<?php
-			}
+			return bpfwpFeatureImplementation::call( 'schema_helpers', 'print_helper_options', array( $operation, $options ), null );
 		}
 
 		/**
@@ -1520,90 +1305,8 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 		 * @access public
 		 * @return array $helper_functions The available functions that can be selected.
 		 */
-		public function get_helper_function_options() { 
-
-			$helper_functions = array(
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Title',
-					'value'			=> 'get_the_title',
-					'description'	=> 'Gets the title of the post'
-				),
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Excerpt',
-					'value'			=> 'get_the_excerpt',
-					'description'	=> 'Gets the post excerpt'
-				),
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Post Date',
-					'value'			=> 'get_the_date',
-					'description'	=> 'Gets the date the post was written'
-				),
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Modified Date',
-					'value'			=> 'get_the_modified_date',
-					'description'	=> 'Gets the date the post was last modified'
-				), 
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Post Date/Time',
-					'value'			=> 'get_post_datetime',
-					'description'	=> 'Gets the date-time the post was written'
-				),
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Content',
-					'value'			=> 'get_the_content',
-					'description'	=> 'Gets the entire content of a post'
-				),
-				array(
-					'section'		=> 'bp_default',
-					'display_name'	=> 'Image URL',
-					'value'			=> 'bpfwp_get_post_image_url',
-					'description'	=> 'Gets the URL of the featured image of a post'
-				),
-				array(
-					'section'		=> 'bp_default',
-					'display_name'	=> 'Logo URL',
-					'value'			=> 'bpfwp_get_site_logo_url',
-					'description'	=> 'Gets the URL of the logo for the site'
-				),
-				array(
-					'section'		=> 'bp_default',
-					'display_name'	=> 'Logo Width',
-					'value'			=> 'bpfwp_get_site_logo_width',
-					'description'	=> 'Gets the height of the site\'s logo in pixels'
-				),
-				array(
-					'section'		=> 'bp_default',
-					'display_name'	=> 'Logo Height',
-					'value'			=> 'bpfwp_get_site_logo_height',
-					'description'	=> 'Gets the width of the site\'s logo in pixels'
-				),
-				array(
-					'section'		=> 'woocommerce',
-					'display_name'	=> 'WC New Review Rating',
-					'value'			=> 'bpfwp_wc_get_most_recent_review_rating',
-					'description'	=> 'Gets the most recent rating for a WooCommerce product'
-				),
-				array(
-					'section'		=> 'woocommerce',
-					'display_name'	=> 'WC New Review Body',
-					'value'			=> 'bpfwp_wc_get_most_recent_review_body',
-					'description'	=> 'Gets body of the most recent WooCommerce product review'
-				),
-				array(
-					'section'		=> 'woocommerce',
-					'display_name'	=> 'WC New Review Author',
-					'value'			=> 'bpfwp_wc_get_most_recent_review_author',
-					'description'	=> 'Gets display name of the most recent WooCommerce product review author'
-				)
-			);
-
-			return apply_filters( 'bpfwp-helper-function-options', $helper_functions );
+		public function get_helper_function_options() {
+			return bpfwpFeatureImplementation::call( 'schema_helpers', 'get_helper_function_options', array(), array() );
 		}
 
 		/**
@@ -1613,36 +1316,8 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 		 * @access public
 		 * @return array $helper_options The available options that can be selected.
 		 */
-		public function get_helper_option_options() { 
-
-			$helper_options = array(
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Blog Name',
-					'value'			=> 'blogname',
-					'description'	=> 'Gets the name of the website set via the Settings menu'
-				),
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Description',
-					'value'			=> 'blogdescription',
-					'description'	=> 'Gets the description of the website set via the Settings menu'
-				),
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Site URL',
-					'value'			=> 'siteurl',
-					'description'	=> 'Gets the main URL for the website'
-				),
-				array(
-					'section'		=> 'default',
-					'display_name'	=> 'Admin Email',
-					'value'			=> 'admin_email',
-					'description'	=> 'Gets the administrator\'s email address'
-				)
-			);
-
-			return apply_filters( 'bpfwp-helper-option-options', $helper_options );
+		public function get_helper_option_options() {
+			return bpfwpFeatureImplementation::call( 'schema_helpers', 'get_helper_option_options', array(), array() );
 		}
 
 		/**
@@ -1652,48 +1327,8 @@ if ( ! class_exists( 'bpfwpCustomPostTypes', false ) ) :
 		 * @access public
 		 * @return array $helper_metas The available metas that can be selected.
 		 */
-		public function get_helper_meta_options() { 
-
-			$helper_metas = array(
-				array(
-					'section'		=> 'woocommerce',
-					'display_name'	=> 'Product SKU',
-					'value'			=> '_sku',
-					'description'	=> 'Gets the SKU of a WooCommerce product'
-				),
-				array(
-					'section'		=> 'woocommerce',
-					'display_name'	=> 'WC Average Rating',
-					'value'			=> '_wc_average_rating',
-					'description'	=> 'Gets the average rating for a WooCommerce product\'s reviews'
-				),
-				array(
-					'section'		=> 'woocommerce',
-					'display_name'	=> 'WC Review Count',
-					'value'			=> '_wc_review_count',
-					'description'	=> 'Gets the total number of reviews for a WooCommerce product'
-				),
-				array(
-					'section'		=> 'woocommerce',
-					'display_name'	=> 'Price',
-					'value'			=> '_price',
-					'description'	=> 'Gets the price of a WooCommerce product'
-				),
-				array(
-					'section'		=> 'woocommerce',
-					'display_name'	=> 'Sale Price Valid Until',
-					'value'			=> '_sale_price_dates_to',
-					'description'	=> 'Gets the end date for the sale price of a WooCommerce product'
-				),
-				array(
-					'section'		=> 'woocommerce',
-					'display_name'	=> 'Stock Status',
-					'value'			=> '_stock_status',
-					'description'	=> 'Gets the inventory status of a WooCommerce product'
-				)
-			);
-
-			return apply_filters( 'bpfwp-helper-meta-options', $helper_metas );
+		public function get_helper_meta_options() {
+			return bpfwpFeatureImplementation::call( 'schema_helpers', 'get_helper_meta_options', array(), array() );
 		}
 	}
 endif;
