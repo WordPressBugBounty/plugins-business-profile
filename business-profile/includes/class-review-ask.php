@@ -20,6 +20,9 @@ class bpfwpReviewAsk {
 	}
 
 	public function maybe_add_review_ask() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 
 		$ask_review_time = get_option( 'bpfwp-review-ask-time' );
 
@@ -70,6 +73,9 @@ class bpfwpReviewAsk {
 	}
 
 	public function enqueue_review_ask_scripts() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 
 		wp_enqueue_style( 'bpfwp-review-ask-css', BPFWP_PLUGIN_URL . '/assets/css/dashboard-review-ask.css', array(),BPFWP_VERSION );
 		wp_enqueue_script( 'bpfwp-review-ask-js', BPFWP_PLUGIN_URL . '/assets/js/dashboard-review-ask.js', array( 'jquery' ), BPFWP_VERSION, true  );
@@ -83,13 +89,16 @@ class bpfwpReviewAsk {
 		);
 	}
 
-	public function hide_review_ask() {
-
-		// Authenticate request
-		if ( ! check_ajax_referer( 'bpfwp-review-ask-js', 'nonce' ) ) {
-
-			bpfwpHelper::admin_nopriv_ajax();
+	private function authorize_review_ask() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( __( 'Insufficient permissions.', 'business-profile' ), 403 );
 		}
+
+		check_ajax_referer( 'bpfwp-review-ask-js', 'nonce' );
+	}
+
+	public function hide_review_ask() {
+		$this->authorize_review_ask();
 
 		$ask_review_time = sanitize_text_field( $_POST['ask_review_time'] );
 
@@ -101,13 +110,8 @@ class bpfwpReviewAsk {
 	}
 
 	public function send_feedback() {
+		$this->authorize_review_ask();
 
-		// Authenticate request
-		if ( ! check_ajax_referer( 'bpfwp-review-ask-js', 'nonce' ) ) {
-			
-			bpfwpHelper::admin_nopriv_ajax();
-		}
-		
 		$headers = 'Content-type: text/html;charset=utf-8' . "\r\n";  
 		$feedback = sanitize_text_field( $_POST['feedback'] );
 		$feedback .= '<br /><br />Email Address: ';

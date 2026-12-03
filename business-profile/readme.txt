@@ -5,7 +5,7 @@ Plugin URL: https://www.fivestarplugins.com/plugins/business-profile/
 Requires at Least: 5.3
 Tested Up To: 7.1
 Tags: business profile, contact card, schema, structured data, google map
-Stable tag: 2.6.0
+Stable tag: 2.6.1
 License: GPLv3
 License URI:http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -290,6 +290,9 @@ You'll find more help in the [User Guide](https://doc.fivestarplugins.com/plugin
 
 
 == Changelog ==
+
+= 2.6.1 (2026-12-02) =
+- Security update with fix for a reported vulnerability.
 
 = 2.6.0 (2026-11-25) =
 - **IMPORTANT NOTE: This is release 3 of a 4-part series. Full documentation for a number of the new features is not yet available, and will be added once the 4th update in the series is completed. Please delay updating until the final update round if documentation is required.**
