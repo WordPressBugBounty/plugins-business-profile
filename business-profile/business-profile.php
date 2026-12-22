@@ -3,7 +3,7 @@
  * Plugin Name: Five Star Business Profile and Schema
  * Plugin URI:  https://www.fivestarplugins.com/plugins/business-profile/
  * Description: Add structured data to any page or post type. Create an SEO friendly contact card with your business info and associated schema. Supports Google Maps, opening hours and more.
- * Version:     2.6.1
+ * Version:     2.7.0
  * Author:      Five Star Plugins
  * Author URI:  https://www.fivestarplugins.com
  * License: GPLv3
@@ -122,7 +122,7 @@ if ( ! class_exists( 'bpfwpInit', false ) ) :
 			define( 'BPFWP_PLUGIN_DIR', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
 			define( 'BPFWP_PLUGIN_URL', untrailingslashit( plugin_dir_url( __FILE__ ) ) );
 			define( 'BPFWP_PLUGIN_FNAME', plugin_basename( __FILE__ ) );
-			define( 'BPFWP_VERSION', '2.6.1' );
+			define( 'BPFWP_VERSION', '2.7.0' );
 		}
 
 		/**
@@ -137,7 +137,6 @@ if ( ! class_exists( 'bpfwpInit', false ) ) :
 			require_once BPFWP_PLUGIN_DIR . '/includes/class-feature-implementation.php';
 
 			require_once BPFWP_PLUGIN_DIR . '/includes/class-about-us.php';
-			require_once BPFWP_PLUGIN_DIR . '/includes/class-black-friday-2026-notice.php';
 			require_once BPFWP_PLUGIN_DIR . '/includes/class-blocks.php';
 			require_once BPFWP_PLUGIN_DIR . '/includes/class-dashboard.php';
 			require_once BPFWP_PLUGIN_DIR . '/includes/class-patterns.php';
@@ -185,7 +184,6 @@ if ( ! class_exists( 'bpfwpInit', false ) ) :
 			new bpfwpDeactivationSurvey();
 			new bpfwpDashboard();
 			new bpfwpReviewAsk();
-			new bpfwpBlackFriday2026Notice();
 			new bpfwpInstallationWalkthrough();
 
 			$this->permissions = new bpfwpPermissions();

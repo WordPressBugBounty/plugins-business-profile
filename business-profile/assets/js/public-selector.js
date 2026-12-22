@@ -42,24 +42,34 @@
                 /* translators: %d: Number of matching locations on this results page. */
                 wp.i18n._n('%d matching public location on this page. Choose a location from the dropdown.','%d matching public locations on this page. Choose a location from the dropdown.',resultCount,'business-profile'),resultCount))));
     };
-    // Classic widget and schema target selects use the same bounded endpoint.
+    // The walkthrough, classic widget and schema target selects share the endpoint.
     function enhance() {
         document.querySelectorAll('select.bpfwp-public-search').forEach(function (select) {
             if (select.dataset.searchReady) return;
             select.dataset.searchReady = '1';
             let page = 1;
-            const box = document.createElement('span');
-            const input = document.createElement('input');
-            input.type = 'search'; input.setAttribute('aria-label', __('Search public items','business-profile'));
-            const button = document.createElement('button'); button.type = 'button'; button.textContent = __('Search','business-profile');
-            const next = document.createElement('button'); next.type = 'button'; next.textContent = __('Next','business-profile'); next.hidden = true;
-            const status = document.createElement('span'); status.setAttribute('role','status');
-            box.append(input,button,next,status); select.after(box);
+            let query = '';
+            const controls = select.dataset.searchControls ? document.getElementById(select.dataset.searchControls) : null;
+            const input = controls ? controls.querySelector('input[type="search"]') : document.createElement('input');
+            const button = controls ? controls.querySelector('[data-search]') : document.createElement('button');
+            const next = controls ? controls.querySelector('[data-search-next]') : document.createElement('button');
+            const status = controls ? controls.querySelector('[role="status"]') : document.createElement('span');
+            if (!controls) {
+                const box = document.createElement('span');
+                input.type = 'search'; input.setAttribute('aria-label', __('Search public items','business-profile'));
+                button.type = 'button'; button.textContent = __('Search','business-profile');
+                next.type = 'button'; next.textContent = __('Next','business-profile'); next.hidden = true;
+                status.setAttribute('role','status');
+                box.append(input,button,next,status); select.after(box);
+            }
             function load(number) {
+                if (button.disabled) return;
                 const kind = select.dataset.kind || document.querySelector('select[name="schema_target_type"]').value;
                 if (!['location','post','page'].includes(kind)) return;
+                if (number === 1) query = input.value;
                 button.disabled = next.disabled = true;
-                search(kind,input.value,number).done(function (response) {
+                if (controls) status.textContent = __('Searching public pages…','business-profile');
+                search(kind,controls ? query : input.value,number).done(function (response) {
                     if (!response.success) { status.textContent = __('Search failed.','business-profile'); return; }
                     const selected = select.selectedOptions[0] && select.selectedOptions[0].cloneNode(true);
                     const primary = Array.from(select.options).filter(option => option.value === '' || option.value === '0').map(option => option.cloneNode(true));
@@ -67,11 +77,26 @@
                     primary.forEach(option => select.append(option));
                     if (selected && !primary.some(option => option.value === selected.value)) select.append(selected);
                     response.data.items.forEach(item => { if (!selected || String(item.value) !== selected.value) select.add(new Option(item.label,item.value)); });
+                    if (controls && selected) select.value = selected.value;
                     page = number; next.hidden = !response.data.more;
-                    status.textContent = response.data.items.length ? '' : __('No matching public items.','business-profile');
+                    if (controls) {
+                        status.textContent = response.data.items.length
+                            ? __('Choose a matching page from the dropdown below.','business-profile')
+                            : __('No matching public pages. Try a different search.','business-profile');
+                    } else {
+                        status.textContent = response.data.items.length ? '' : __('No matching public items.','business-profile');
+                    }
                 }).fail(function () { status.textContent = __('Search failed. Please retry.','business-profile'); }).always(function () { button.disabled = next.disabled = false; });
             }
             button.addEventListener('click',()=>load(1)); next.addEventListener('click',()=>load(page+1));
+            if (controls) {
+                input.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter' && !event.isComposing) {
+                        event.preventDefault();
+                        load(1);
+                    }
+                });
+            }
         });
     }
     jQuery(enhance);

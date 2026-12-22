@@ -725,7 +725,7 @@ if ( ! class_exists( 'bpfwpSettings' ) ) :
 				array(
 					'id'                 => 'opening-hours',
 					'title'              => __( 'Opening Hours', 'business-profile' ),
-					'description'        => __( 'Define your weekly opening hours by adding scheduling rules.', 'business-profile' ),
+					'description'        => __( 'Define your weekly opening hours by adding scheduling rules. To show a time zone on contact cards, use a custom Time Format such as g:i a T in WordPress Settings → General.', 'business-profile' ),
 					'weekdays'           => array(
 						'monday'    => _x( 'Mo', 'Monday abbreviation', 'business-profile' ),
 						'tuesday'   => _x( 'Tu', 'Tuesday abbreviation', 'business-profile' ),

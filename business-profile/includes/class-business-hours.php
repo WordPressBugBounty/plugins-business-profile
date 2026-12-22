@@ -26,6 +26,44 @@ class bpfwpBusinessHours {
 		return sprintf( '%02d:%02d', (int) floor( $minutes / 60 ), $minutes % 60 );
 	}
 
+	/** Use the occurrence's site timezone, without shifting the stored clock in a DST gap. */
+	public static function format_wall_clock( $clock, $format, $reference_date = null ) {
+		$minutes = self::time( $clock );
+		if ( null === $minutes ) {
+			return '';
+		}
+
+		$timezone = wp_timezone();
+		$date     = self::date( $reference_date ) ?? current_datetime()->format( 'Y-m-d' );
+		$wall     = $date . ' ' . self::clock( $minutes );
+		$local    = new DateTimeImmutable( $wall, $timezone );
+		if ( $wall === $local->format( 'Y-m-d H:i' ) ) {
+			return wp_date( $format, $local->getTimestamp(), $timezone );
+		}
+
+		// For a skipped wall time, take only zone/instant metadata from PHP's
+		// resolved occurrence. Format the unshifted calendar and clock in UTC.
+		$format = preg_replace_callback(
+			'/\\\\.|[BceIOPprTUZ]/s',
+			static function ( $matches ) use ( $local ) {
+				$token = $matches[0];
+				if ( '\\' === $token[0] ) {
+					return $token;
+				}
+				if ( 'c' === $token ) {
+					return 'Y-m-d\TH:i:s' . $local->format( 'P' );
+				}
+				if ( 'r' === $token ) {
+					return 'D, d M Y H:i:s ' . $local->format( 'O' );
+				}
+				return addcslashes( $local->format( $token ), 'A..Za..z\\' );
+			},
+			$format
+		);
+		$utc    = new DateTimeZone( 'UTC' );
+		return wp_date( $format, ( new DateTimeImmutable( $wall, $utc ) )->getTimestamp(), $utc );
+	}
+
 	/** Scheduler storage uses ISO dates; slash-separated legacy dates remain accepted. */
 	public static function date( $value ) {
 		if ( ! is_string( $value ) || ! preg_match( '#^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$#D', trim( $value ), $parts ) ) {

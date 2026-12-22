@@ -562,7 +562,9 @@ if ( ! function_exists( 'bpwfwp_print_opening_hours' ) ) {
 			return;
 		}
 
-		$tz = new DateTimeZone( wp_timezone_string() );
+		$time_format = get_option( 'time_format' );
+		// Weekly rows have no occurrence date; label them against today in the site timezone.
+		$today = current_datetime()->format( 'Y-m-d' );
 
 		// Output display format.
 		if ( bpfwp_get_display( 'show_opening_hours_brief' ) ) :
@@ -600,21 +602,21 @@ if ( ! function_exists( 'bpwfwp_print_opening_hours' ) ) {
 					unset( $start );
 					unset( $end );
 					if ( ! empty( $slot['time']['start'] ) ) {
-						$start = new DateTime( $slot['time']['start'], $tz );
+						$start = bpfwpBusinessHours::format_wall_clock( $slot['time']['start'], $time_format, $today );
 					}
 					if ( ! empty( $slot['time']['end'] ) ) {
-						$end = new DateTime( $slot['time']['end'], $tz );
+						$end = bpfwpBusinessHours::format_wall_clock( $slot['time']['end'], $time_format, $today );
 					}
 
-					if ( empty( $start ) ) {
+					if ( ! isset( $start ) ) {
 						/* translators: 1: Weekday list, 2: Closing time. */
-						$string = sprintf( _x( '%1$s open until %2$s', 'Brief opening hours description which lists the days followed by the closing time. Example: Mo,Tu,We open until 9:00pm', 'business-profile' ), $days_string, $end->format( get_option( 'time_format' ) ) );
-					} elseif ( empty( $end ) ) {
+						$string = sprintf( _x( '%1$s open until %2$s', 'Brief opening hours description which lists the days followed by the closing time. Example: Mo,Tu,We open until 9:00pm', 'business-profile' ), $days_string, $end );
+					} elseif ( ! isset( $end ) ) {
 						/* translators: 1: Weekday list, 2: Opening time. */
-						$string = sprintf( _x( '%1$s open from %2$s', 'Brief opening hours description which lists the days followed by the opening time. Example: Mo,Tu,We open from 9:00am', 'business-profile' ), $days_string, $start->format( get_option( 'time_format' ) ) );
+						$string = sprintf( _x( '%1$s open from %2$s', 'Brief opening hours description which lists the days followed by the opening time. Example: Mo,Tu,We open from 9:00am', 'business-profile' ), $days_string, $start );
 					} else {
 						/* translators: 1: Weekday list, 2: Opening time, 3: Closing time. */
-						$string = sprintf( _x( '%1$s %2$s&thinsp;&ndash;&thinsp;%3$s', 'Brief opening hours description which lists the days followed by the opening and closing times. Example: Mo,Tu,We 9:00am&thinsp;&ndash;&thinsp;5:00pm', 'business-profile' ), $days_string, $start->format( get_option( 'time_format' ) ), $end->format( get_option( 'time_format' ) ) );
+						$string = sprintf( _x( '%1$s %2$s&thinsp;&ndash;&thinsp;%3$s', 'Brief opening hours description which lists the days followed by the opening and closing times. Example: Mo,Tu,We 9:00am&thinsp;&ndash;&thinsp;5:00pm', 'business-profile' ), $days_string, $start, $end );
 					}
 				}
 
@@ -655,19 +657,19 @@ if ( ! function_exists( 'bpwfwp_print_opening_hours' ) ) {
 			} else {
 				unset( $start, $end );
 				if ( ! empty( $rule['time']['start'] ) ) {
-					$start = new DateTime( $rule['time']['start'], $tz );
+					$start = bpfwpBusinessHours::format_wall_clock( $rule['time']['start'], $time_format, $today );
 				}
 				if ( ! empty( $rule['time']['end'] ) ) {
-					$end = new DateTime( $rule['time']['end'], $tz );
+					$end = bpfwpBusinessHours::format_wall_clock( $rule['time']['end'], $time_format, $today );
 				}
 
-				if ( empty( $start ) ) {
-					$time = __( 'Open until ', 'business-profile' ) . $end->format( get_option( 'time_format' ) );
-				} elseif ( empty( $end ) ) {
-					$time = __( 'Open from ', 'business-profile' ) . $start->format( get_option( 'time_format' ) );
+				if ( ! isset( $start ) ) {
+					$time = __( 'Open until ', 'business-profile' ) . $end;
+				} elseif ( ! isset( $end ) ) {
+					$time = __( 'Open from ', 'business-profile' ) . $start;
 				} else {
 					/* translators: 1: Weekday list, 2: Opening time, 3: Closing time. */
-					$time = $start->format( get_option( 'time_format' ) ) . _x( '&thinsp;&ndash;&thinsp;', 'Separator between opening and closing times. Example: 9:00am&thinsp;&ndash;&thinsp;5:00pm', 'business-profile' ) . $end->format( get_option( 'time_format' ) );
+					$time = $start . _x( '&thinsp;&ndash;&thinsp;', 'Separator between opening and closing times. Example: 9:00am&thinsp;&ndash;&thinsp;5:00pm', 'business-profile' ) . $end;
 				}
 			}
 
@@ -779,9 +781,11 @@ if ( ! function_exists( 'bpwfwp_print_exceptions' ) ) {
 			if ( $record['closed'] ) {
 				$time = $bpfwp_controller->settings->get_setting( 'label-closed' );
 			} else {
-				$start = new DateTimeImmutable( '2000-01-01 ' . $record['opens'], $timezone );
-				$end   = new DateTimeImmutable( '2000-01-01 ' . $record['closes'], $timezone );
-				$time  = wp_date( get_option( 'time_format' ), $start->getTimestamp(), $timezone ) . ' - ' . wp_date( get_option( 'time_format' ), $end->getTimestamp(), $timezone );
+				// For a range, represent its first non-past occurrence rather than today's offset.
+				$open_date   = max( $today, $record['validFrom'] ?? $today );
+				$close_date  = $record['closes'] <= $record['opens'] ? bpfwpBusinessHours::shift_date( $open_date, 1 ) : $open_date;
+				$time_format = get_option( 'time_format' );
+				$time        = bpfwpBusinessHours::format_wall_clock( $record['opens'], $time_format, $open_date ) . ' - ' . bpfwpBusinessHours::format_wall_clock( $record['closes'], $time_format, $close_date );
 				if ( $record['overnight'] ) {
 					$time .= ' ' . __( '(next day)', 'business-profile' );
 				}

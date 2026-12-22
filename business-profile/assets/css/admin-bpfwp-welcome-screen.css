@@ -80,6 +80,7 @@
 .bpfwp-welcome-screen-set-contact-information-button,
 .bpfwp-welcome-screen-set-hours-button,
 .bpfwp-welcome-screen-add-create_menu-button,
+.bpfwp-setup-page-search button,
 .bpfwp-welcome-screen-add-contact-page-button {
 	position: relative; 
 	float: left;
@@ -96,9 +97,48 @@
 .bpfwp-welcome-screen-set-contact-information-button:hover,
 .bpfwp-welcome-screen-set-hours-button:hover,
 .bpfwp-welcome-screen-add-create_menu-button:hover,
+.bpfwp-setup-page-search button:hover,
 .bpfwp-welcome-screen-add-contact-page-button:hover {
 	border-color: #365388;
 	background: #365388;
+}
+
+.bpfwp-setup-page-field {
+	max-width: 30rem;
+	margin-bottom: 12px;
+}
+.bpfwp-welcome-screen-box-content .bpfwp-setup-page-field label {
+	display: block;
+	float: none;
+	width: auto;
+	margin-bottom: 4px;
+}
+.bpfwp-setup-page-field input,
+.bpfwp-setup-page-field select {
+	width: 100%;
+	max-width: 100%;
+}
+.bpfwp-setup-page-search-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+}
+.bpfwp-setup-page-search-actions input {
+	flex: 1 1 14rem;
+	min-width: 0;
+}
+.bpfwp-setup-page-search-actions button {
+	float: none;
+	margin-top: 0;
+}
+.bpfwp-setup-page-search-actions button:disabled {
+	opacity: .65;
+	cursor: default;
+}
+.bpfwp-setup-page-search [role="status"]:empty {
+	margin: 0;
 }
 
 .bpfwp-welcome-screen-next-button, 

@@ -25,7 +25,7 @@ class bpfwpPublicationChecks {
 	public static function checks( $location = 0 ) {
 		$facts     = bpfwpBusinessData::facts( $location );
 		$hours     = bpfwpBusinessHours::normalize( $facts['opening-hours'], $facts['exceptions'] );
-		$page      = get_post( (int) $facts['contact-page'] );
+		$page      = self::selected_page( $facts['contact-page'] );
 		$visible   = $page && 'publish' === $page->post_status && ! $page->post_password;
 		$placement = $page && ( has_shortcode( $page->post_content, 'contact-card' ) || has_block( 'business-profile/contact-card', $page ) );
 		return array(
@@ -34,6 +34,13 @@ class bpfwpPublicationChecks {
 			__( 'Contact page is public', 'business-profile' ) => (bool) $visible,
 			__( 'Contact card is placed on the selected page', 'business-profile' ) => (bool) $placement,
 		);
+	}
+
+	private static function selected_page( $id ) {
+		// WordPress uses the current global post when get_post() receives zero.
+		$id   = (int) $id;
+		$page = $id > 0 ? get_post( $id ) : null;
+		return $page && 'page' === $page->post_type ? $page : null;
 	}
 	public static function render() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -53,6 +60,10 @@ class bpfwpPublicationChecks {
 		if ( is_array( $result ) ) {
 			$stale = ( $result['fingerprint'] ?? '' ) !== self::fingerprint();
 			echo '<p><strong>' . esc_html( $stale ? __( 'Previous check is stale.', 'business-profile' ) : __( 'Latest public-page check:', 'business-profile' ) ) . '</strong> ' . esc_html( $result['message'] ) . ' ' . esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $result['time'] ) ) . '</p>';
+			if ( ! empty( $result['page_id'] ) ) {
+				/* translators: %d: WordPress page ID. */
+				echo '<p>' . esc_html( sprintf( __( 'Page checked: #%d', 'business-profile' ), $result['page_id'] ) ) . '</p>';
+			}
 		} else {
 			echo '<p>' . esc_html__( 'Not checked. Saved configuration alone does not verify the public page.', 'business-profile' ) . '</p>';
 		}
@@ -93,16 +104,19 @@ class bpfwpPublicationChecks {
 
 	private static function fingerprint() {
 		$facts = bpfwpBusinessData::facts();
-		$page  = get_post( (int) $facts['contact-page'] );
-		return hash( 'sha256', wp_json_encode( array( get_option( 'bpfwp-settings-revision' ), get_option( 'active_plugins' ), get_option( 'stylesheet' ), wp_get_theme()->get( 'Version' ), BPFWP_VERSION, defined( 'FSPPH_VERSION' ) ? FSPPH_VERSION : '', defined( 'WPSEO_VERSION' ) ? WPSEO_VERSION : '', defined( 'RANK_MATH_VERSION' ) ? RANK_MATH_VERSION : '', $page ? array( $page->ID, $page->post_status, $page->post_modified_gmt, $page->post_content ) : null ) ) );
+		$page  = self::selected_page( $facts['contact-page'] );
+		return hash( 'sha256', wp_json_encode( array( get_option( 'bpfwp-settings-revision' ), get_option( 'active_plugins' ), get_option( 'stylesheet' ), wp_get_theme()->get( 'Version' ), BPFWP_VERSION, defined( 'FSPPH_VERSION' ) ? FSPPH_VERSION : '', defined( 'WPSEO_VERSION' ) ? WPSEO_VERSION : '', defined( 'RANK_MATH_VERSION' ) ? RANK_MATH_VERSION : '', $page ? array( $page->ID, $page->post_status, (bool) $page->post_password, $page->post_modified_gmt, $page->post_content ) : null, bpfwpBusinessData::entity(), bpfwpPremiumCapabilities::allowed( 'seo_integration' ) ) ) );
 	}
 	public static function verify_request() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Access denied.', 'business-profile' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( 'bpfwp-verify-publication' );
+		$fingerprint           = self::fingerprint();
+		$page                  = self::selected_page( bpfwp_setting( 'contact-page' ) );
 		$result                = self::observe();
-		$result['fingerprint'] = self::fingerprint();
+		$result['fingerprint'] = $fingerprint;
+		$result['page_id']     = $page ? $page->ID : 0;
 		$result['time']        = time();
 		set_transient( 'bpfwp-publication-observation', $result, DAY_IN_SECONDS );
 		wp_safe_redirect( admin_url( 'admin.php?page=bpfwp-publication-checks' ) );
@@ -110,7 +124,7 @@ class bpfwpPublicationChecks {
 	}
 	public static function observe() {
 		$facts = bpfwpBusinessData::facts();
-		$page  = get_post( (int) $facts['contact-page'] );
+		$page  = self::selected_page( $facts['contact-page'] );
 		if ( ! $page || 'page' !== $page->post_type || 'publish' !== $page->post_status || $page->post_password ) {
 			return array(
 				'status'  => 'not_public',
@@ -231,8 +245,8 @@ class bpfwpPublicationChecks {
 				return is_wp_error( $saved ) ? $saved : $page->ID;
 			}
 			$current = bpfwpSettingsMutation::current();
-			$page    = isset( $current['contact-page'] ) ? get_post( (int) $current['contact-page'] ) : null;
-			if ( $page && 'page' === $page->post_type && 'trash' !== $page->post_status && current_user_can( 'edit_post', $page->ID ) ) {
+			$page    = self::selected_page( $current['contact-page'] ?? 0 );
+			if ( $page && ! in_array( $page->post_status, array( 'trash', 'auto-draft' ), true ) && current_user_can( 'edit_post', $page->ID ) ) {
 				return $page->ID;
 			}
 			// Recover a prior created draft even if saving the selected-page setting failed.

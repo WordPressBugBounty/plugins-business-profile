@@ -336,8 +336,26 @@ class bpfwpInstallationWalkthrough {
 					<div class='bpfwp-welcome-screen-box-content'>
 						<p><?php _e( 'You can create a dedicated contact page below, or skip this step and add your contact schema to a page you\'ve already created manually.', 'business-profile' ); ?></p>
 						<div class='bpfwp-welcome-screen-menu-page'>
-							<p><label for="bpfwp-setup-existing-page"><?php esc_html_e( 'Select an existing public page, or prepare a draft', 'business-profile' ); ?></label><br><select id="bpfwp-setup-existing-page" class="bpfwp-public-search" data-kind="page"><option value="0"><?php esc_html_e( 'Reuse my selected page or prepare a draft', 'business-profile' ); ?></option></select></p>
-							<div class='bpfwp-welcome-screen-add-contact-page-name bpfwp-welcome-screen-box-content-divs'><label for='bpfwp-setup-page-title'><?php _e( 'Page Title:', 'business-profile' ); ?></label><input id='bpfwp-setup-page-title' type='text' value='<?php esc_attr_e( 'Contact', 'business-profile' ); ?>' /></div>
+							<div id="bpfwp-setup-page-search" class="bpfwp-setup-page-search bpfwp-setup-page-field">
+								<label for="bpfwp-setup-page-query"><?php esc_html_e( 'Search public pages', 'business-profile' ); ?></label>
+								<p id="bpfwp-setup-page-search-help" class="description"><?php esc_html_e( 'Select Search, then choose a matching page from the dropdown below.', 'business-profile' ); ?></p>
+								<div class="bpfwp-setup-page-search-actions">
+									<input id="bpfwp-setup-page-query" type="search" placeholder="<?php esc_attr_e( 'Search for an existing page', 'business-profile' ); ?>" aria-describedby="bpfwp-setup-page-search-help" />
+									<button type="button" data-search aria-controls="bpfwp-setup-existing-page"><?php esc_html_e( 'Search', 'business-profile' ); ?></button>
+									<button type="button" data-search-next aria-controls="bpfwp-setup-existing-page" hidden><?php esc_html_e( 'Next results', 'business-profile' ); ?></button>
+								</div>
+								<p class="description" role="status"></p>
+							</div>
+							<div class="bpfwp-setup-page-field">
+								<label for="bpfwp-setup-existing-page"><?php esc_html_e( 'Contact page', 'business-profile' ); ?></label>
+								<select id="bpfwp-setup-existing-page" class="bpfwp-public-search" data-kind="page" data-search-controls="bpfwp-setup-page-search">
+									<option value="0"><?php esc_html_e( 'Reuse my selected page or prepare a draft', 'business-profile' ); ?></option>
+								</select>
+							</div>
+							<div class="bpfwp-welcome-screen-add-contact-page-name bpfwp-setup-page-field">
+								<label for="bpfwp-setup-page-title"><?php esc_html_e( 'Page title for a new draft', 'business-profile' ); ?></label>
+								<input id="bpfwp-setup-page-title" type="text" value="<?php esc_attr_e( 'Contact', 'business-profile' ); ?>" />
+							</div>
 							<button type="button" class='bpfwp-welcome-screen-add-contact-page-button'><?php esc_html_e( 'Prepare Contact Page', 'business-profile' ); ?></button>
 						</div>
 						<div class="bpfwp-welcome-clear"></div>

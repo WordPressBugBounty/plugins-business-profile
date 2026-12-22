@@ -3,9 +3,9 @@ Contributors: FiveStarPlugins
 Author URI: https://www.fivestarplugins.com/
 Plugin URL: https://www.fivestarplugins.com/plugins/business-profile/
 Requires at Least: 5.3
-Tested Up To: 7.1
+Tested Up To: 7.2
 Tags: business profile, contact card, schema, structured data, google map
-Stable tag: 2.6.1
+Stable tag: 2.7.0
 License: GPLv3
 License URI:http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -221,6 +221,12 @@ Yes, just search for the 'Contact Card' block and add that to your page.
 
 Yes, you can use `[contact-card]`. Our documentation includes [all of the shortcode attributes](https://doc.fivestarplugins.com/plugins/business-profile/user/blocks-shortcodes/contact-card-shortcode).
 
+= How do I show the time zone next to opening hours on a contact card? =
+
+In the WordPress dashboard, go to Settings > General and set Timezone to your business's time zone. Under Time Format, choose Custom, enter `g:i a T` for a time such as 9:00 am EST, then save. Use `H:i T` for 24-hour time or replace `T` with `P` for a numeric offset such as -05:00.
+
+Contact cards use this site-wide WordPress setting for weekly and special opening hours. The setting can also affect time displays elsewhere on your site.
+
 = It asks me for a Google Maps API Key but I don’t know what it is or how to get it. =
 
 Google now requires that you have your own API key to display a map on your website. The documentation includes a walkthrough to help you [generate a Google Maps API key](https://doc.fivestarplugins.com/plugins/business-profile/user/settings/google-maps-api-key).
@@ -290,6 +296,12 @@ You'll find more help in the [User Guide](https://doc.fivestarplugins.com/plugin
 
 
 == Changelog ==
+
+= 2.7.0 (2026-12-22) =
+- **If you are using the premium version, please make sure to also update the FSP Premium Helper plugin to version 0.4.0 at the same time.**
+- Fixed an issue that could shift the opening hours shown on contact cards during daylight saving time changes. To show time zone labels, include a token such as 'T' (abbreviation) or 'P' (offset) in the custom Time Format under WordPress Settings > General.
+- Fixed an issue that could cause the setup walk-through to use an unrelated page when no contact page was selected.
+- With the updated FSP Premium Helper, editing other contact details in the Five Star Restaurant Manager app now preserves the formatting and map coordinates of an unchanged address.
 
 = 2.6.1 (2026-12-02) =
 - Security update with fix for a reported vulnerability.
@@ -541,5 +553,5 @@ You'll find more help in the [User Guide](https://doc.fivestarplugins.com/plugin
 
 == Upgrade Notice ==
 
-= 2.6.0 =
-Several updates have been made to separate and streamline the functionality of the premium version via the FSP Premium Helper plugin. If you are using the premium version, please make sure to also update the FSP Premium Helper plugin to version 0.3.0 at the same time.
+= 2.7.0 =
+If you are using the premium version, please make sure to also update the FSP Premium Helper plugin to version 0.4.0 at the same time.
